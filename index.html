@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Stage</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header><span class="brand">STAGE<i></i></span><span class="pill" id="pill">Standby</span></header>
+<main>
+  <section class="left">
+    <p class="eyebrow">01 — Source</p>
+    <h1>Pick a<br>window.</h1>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty">Looking for open windows…</p>
+  </section>
+  <aside>
+    <p class="eyebrow">02 — Output</p>
+    <div class="map" id="map"></div>
+    <p class="note" id="note" hidden>No second screen detected. Plug in HDMI, then press <kbd>Win</kbd>+<kbd>P</kbd> and choose <b>Extend</b>. (Duplicate mode shows only one screen.)</p>
+    <p class="note err" id="err" hidden></p>
+    <button class="link" id="rescan">Rescan screens</button>
+    <p class="eyebrow">03 — Options</p>
+    <div class="row"><span>Show mouse cursor</span><button class="sw on" id="cursor" role="switch" aria-checked="true"><b></b></button></div>
+    <div class="row"><span>Scaling</span>
+      <div class="seg" data-k="fit"><button data-v="contain">Fit</button><button data-v="fill" class="on">Fill</button><button data-v="cover">Crop</button><button data-v="stretch">Stretch</button></div></div>
+    <div class="row stack"><span>Frame rate <small id="hz"></small></span>
+      <div class="seg wide" data-k="fps"><button data-v="sys">Match</button><button data-v="30" class="on">30</button><button data-v="60">60</button><button data-v="120">120</button><button data-v="144">144</button></div></div>
+    <div class="row"><span>Capture engine</span>
+      <div class="seg" data-k="engine"><button data-v="precise" class="on">Precise</button><button data-v="native">Native</button></div></div>
+    <p class="note" id="engNote" hidden>Precise engine could not start on this PC, using Native. (Cursor control is limited in Native.)</p>
+    <p class="eyebrow">04 — Transition</p>
+    <div class="chips" id="trans"><button data-v="cut" title="Instant switch">Cut</button><button data-v="fade" title="Classic crossfade" class="on">Fade</button><button data-v="dip" title="Through black">Dip</button><button data-v="flash" title="Through white">Flash</button><button data-v="blur" title="Blur in">Blur</button><button data-v="morph" title="Magic-move style scale + blur">Morph</button><button data-v="dolly" title="Fly through the old app">Dolly</button><button data-v="zoom" title="Zoom in">Zoom</button><button data-v="slide" title="Slide over">Slide</button><button data-v="push" title="Push the old one out">Push</button><button data-v="parallax" title="iOS-style push with depth">Parallax</button><button data-v="sheet" title="iOS sheet rises from the bottom">Sheet</button><button data-v="cube" title="3D cube turn">Cube</button><button data-v="flip" title="3D card flip">Flip</button><button data-v="carousel" title="Apple TV style carousel">Carousel</button><button data-v="glide" title="Soft spring pop">Glide</button><button data-v="wipe" title="Left to right wipe">Wipe</button><button data-v="iris" title="Circle reveal">Iris</button><button data-v="split" title="Opens from the centre">Split</button><button data-v="shutter" title="Opens top and bottom">Shutter</button></div>
+    <div class="row"><span>Duration</span>
+      <div class="seg" data-k="duration"><button data-v="400">0.4s</button><button data-v="800" class="on">0.8s</button><button data-v="1400">1.4s</button></div></div>
+    <button class="go" id="go" disabled><span class="dot"></span><span id="goText">Select a window</span></button>
+    <p class="hint"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> switches app from anywhere. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> or <kbd>Esc</kbd> on the output stops.</p>
+  </aside>
+</main>
+<script src="renderer.js"></script>
+</body></html>

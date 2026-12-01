@@ -1,0 +1,9 @@
+{
+  "name": "stage",
+  "version": "1.0.0",
+  "description": "Send a single app window to any display - no taskbar, no Windows UI.",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win portable" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" },
+  "build": { "appId": "app.stage.output", "productName": "Stage", "files": ["*.js","*.html","*.css","*.cs"] }
+}

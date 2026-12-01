@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Stage Output</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#root{position:fixed;inset:0;perspective:2400px}
+.slot{position:absolute;inset:0;opacity:0;overflow:hidden;backface-visibility:hidden}
+.slot canvas{position:absolute;inset:0;width:100%;height:100%}
+.slot .bg{display:none;filter:blur(36px) brightness(.5) saturate(1.3);transform:scale(1.2)}
+.slot.amb .bg{display:block}
+#cur{position:fixed;left:0;top:0;display:none;z-index:50;pointer-events:none}
+</style>
+<div id="root"></div><img id="cur" alt="">
+<script src="project.js"></script>
