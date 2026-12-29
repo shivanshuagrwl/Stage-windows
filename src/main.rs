@@ -9,6 +9,7 @@ use wry::{http::{Request, Response}, WebViewBuilder};
 
 #[cfg_attr(not(windows), path = "nowin.rs")]
 mod win;
+mod capture;
 type Files = Arc<Mutex<Vec<PathBuf>>>;
 enum Msg { Ipc(String), Key(u32) }
 
@@ -55,7 +56,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let out_win = WindowBuilder::new().with_title("Stage Output").with_decorations(false).with_visible(false).build(&el)?;
     let bar_win = WindowBuilder::new().with_title("Stage").with_decorations(false)
-        .with_inner_size(LogicalSize::new(980.0, 640.0)).build(&el)?;
+        .with_inner_size(LogicalSize::new(880.0, 560.0)).build(&el)?;
     let hud_win = WindowBuilder::new().with_title("Stage Bar").with_decorations(false).with_always_on_top(true)
         .with_resizable(false).with_visible(false).with_inner_size(LogicalSize::new(680.0, 56.0)).build(&el)?;
 
@@ -73,7 +74,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         #[cfg(not(target_os = "linux"))]
         let builder = WebViewBuilder::new(win);
         builder
-            .with_custom_protocol("stage".into(), move |r| serve(&f, r))
+            .with_asynchronous_custom_protocol("stage".into(), move |r, res| {
+                if r.uri().path().starts_with("/cap/") { std::thread::spawn(move || res.respond(capture::serve(r.uri()))); }
+                else { res.respond(serve(&f, r)); }
+            })
             .with_ipc_handler(move |r| { let _ = proxy.send_event(Msg::Ipc(r.into_body())); })
             .with_url(format!("{}{page}", if cfg!(windows) { "http://stage.localhost/" } else { "stage://localhost/" }))
             .build()
@@ -103,6 +107,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let hud_id = hud_win.hwnd() as isize;
     #[cfg(not(windows))]
     let hud_id = 0isize;
+    let mut opts = json!({ "engine": "native", "scale": 0, "fps": 30, "cursor": false });
     el.run(move |event, target, flow| {
         *flow = ControlFlow::Wait;
         let send = |v: Value| { let _ = out.evaluate_script(&format!("cmd({v})")); };
@@ -171,17 +176,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "max" => bar_win.set_maximized(!bar_win.is_maximized()),
             "studio" => { bar_win.set_minimized(false); bar_win.set_focus(); }
             "windows" => both(format!("windows({})", json!(win::list()))),
-            "window" => {
-                mirror = msg["id"].as_i64().and_then(|id| win::Mirror::new(dest, id as _));
-                if let Some(m) = &mirror {
-                    scale = msg["scale"].as_u64().unwrap_or(0);
-                    fade = Some(std::time::Instant::now());
-                    m.draw(w, h, scale, 0);
-                    *flow = ControlFlow::Poll;
-                    send(json!({ "t": "cover", "on": true }));
-                    both(format!("onwin({})", msg["id"]));
-                }
+            "site" => {
+                let open = if cfg!(windows) { "explorer" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+                let _ = std::process::Command::new(open).arg("https://shivanshu.runs-on.dev/").spawn();
             }
+            "opts" => opts = msg.clone(),
+            "window" => if let Some(id) = msg["id"].as_i64() {
+                scale = opts["scale"].as_u64().unwrap_or(0);
+                // the compositor engine exists on Windows only and never draws the cursor
+                if cfg!(windows) && opts["engine"] == "native" && opts["cursor"] != true {
+                    mirror = win::Mirror::new(dest, id as _);
+                    if let Some(m) = &mirror {
+                        fade = Some(std::time::Instant::now());
+                        m.draw(w, h, scale, 0);
+                        *flow = ControlFlow::Poll;
+                        send(json!({ "t": "cover", "on": true }));
+                        both(format!("onwin({id})"));
+                    }
+                } else {
+                    mirror = None;
+                    send(json!({ "t": "stream", "id": id, "scale": scale, "fps": opts["fps"], "cursor": opts["cursor"] }));
+                    both(format!("onwin({id})"));
+                }
+            },
             "back" | "break" => { mirror = None; both("onwin(0)".into()); send(json!({ "t": if msg["t"] == "back" { "back" } else { "break" } })); }
             "quit" => *flow = ControlFlow::Exit,
             "state" => {

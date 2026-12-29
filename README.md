@@ -13,8 +13,9 @@ Rust · WebView2 · Windows first
 ## Features
 - **Flows:** several named playlists of images and videos, with a time per image
 - **Game Bar:** a compact always-on-top controller for flows, windows and breaks
-- **Live windows:** show any open window, then return to the flow (Windows only)
-- **Transitions:** fade, slide, zoom, blur, wipe
+- **Live windows:** show any open window, then return to the flow (macOS and Linux experimental)
+- **Transitions:** 20 for photos and videos, three speeds
+- **Capture options:** window thumbnails, cursor on/off, FPS, two engines (Windows)
 
 ## Install
 Download this repo, then:
@@ -36,3 +37,6 @@ The first run builds from source and needs an internet connection.
 | `F10` | Break |
 
 The earlier Electron version is on the [`electron` branch](../../tree/electron).
+
+---
+<p align="right">Build by <a href="https://shivanshu.runs-on.dev/">Shivanshu Agarwal</a></p>

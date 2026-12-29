@@ -1,5 +1,5 @@
 use std::mem::{size_of, zeroed};
-use windows_sys::Win32::{Foundation::*, Graphics::Dwm::*, UI::WindowsAndMessaging::*};
+use windows_sys::Win32::{Foundation::*, Graphics::Dwm::*, Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn}, UI::WindowsAndMessaging::*};
 
 unsafe extern "system" fn each(h: HWND, out: LPARAM) -> BOOL {
     let mut cloaked = 0u32;
@@ -27,8 +27,9 @@ pub fn fit(h: isize, w: i32, height: i32) {
         GetWindowRect(h as _, &mut r);
         let x = (r.left + r.right - w) / 2;
         SetWindowPos(h as _, std::ptr::null_mut(), x, r.top, w, height, SWP_NOZORDER | SWP_NOACTIVATE);
-        let round = 2u32;
-        DwmSetWindowAttribute(h as _, 33, &round as *const _ as _, 4);
+        // curved ends: clip the window itself (corner diameter = 3/4 of the height)
+        let d = 36.min(height);
+        SetWindowRgn(h as _, CreateRoundRectRgn(0, 0, w + 1, height + 1, d, d), 1);
     }
 }
 

@@ -5,9 +5,9 @@ os=$(uname -s)
 if [ "$os" = Linux ]; then
   if command -v apt-get >/dev/null; then
     sudo apt-get update
-    sudo apt-get install -y build-essential curl pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev gstreamer1.0-plugins-good gstreamer1.0-libav
+    sudo apt-get install -y build-essential curl pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libxcb1-dev libxrandr-dev libdbus-1-dev libx11-dev gstreamer1.0-plugins-good gstreamer1.0-libav
   elif command -v dnf >/dev/null; then
-    sudo dnf install -y gcc curl webkit2gtk4.1-devel gtk3-devel
+    sudo dnf install -y gcc curl webkit2gtk4.1-devel gtk3-devel libxcb-devel libXrandr-devel dbus-devel libX11-devel
   elif command -v pacman >/dev/null; then
     sudo pacman -S --needed base-devel curl webkit2gtk-4.1 gtk3 gst-plugins-good gst-libav
   fi
