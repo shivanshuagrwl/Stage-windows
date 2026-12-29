@@ -28,6 +28,10 @@ button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;s
 body.hud{padding:0 10px;gap:8px}.hud #ctl,.hud #hx{flex-wrap:nowrap;gap:4px}.hud #hx{border-left:1px solid #ffffff1f;padding-left:8px}
 .hud button,.hud select{height:36px;border-color:transparent;background:transparent}.hud select{background:#ffffff0d;padding:0 8px;width:104px}
 .hud button{min-width:36px;padding:0 10px;box-shadow:none}.hud button:hover{background:#ffffff1a;transform:none}.hud #pp{background:#ffffff14}
+/* capsule that hugs its controls */
+[hidden]{display:none!important}
+body.hud{width:max-content;height:100vh;padding:0 8px;border:0;background:#141519}
+.hud button,.hud select{border-radius:18px}.hud #flow,.hud #win{width:auto;max-width:130px}.hud #hl{padding:0 16px}
 </style>
 <header><button class=dot style=background:#ff5f57 data-t=quit aria-label=Close>×</button><button class=dot style=background:#febc2e data-t=min aria-label=Minimize>−</button><button class=dot style=background:#28c840 data-t=max aria-label=Maximize>+</button><b style="letter-spacing:.25em;margin:0 auto">STAGE</b></header>
 <div class="full tools"><label>Screen<select id=mon></select></label><label>Window fit<select id=scale><option value=0>Fit<option value=1>Fill<option value=2>Stretch</select></label><label>Transition<select id=fx><option>fade<option>slide<option>zoom<option>blur<option>wipe</select></label><button id=live class=go>Go live</button><button data-t=hud>Open bar</button></div>
@@ -47,25 +51,30 @@ $('scale').onchange=()=>cur&&show(cur);$('name').onchange=e=>post({t:'rename',v:
 $('win').onpointerenter=()=>post({t:'windows'});$('win').onchange=e=>+e.target.value&&show(+e.target.value);
 (hud?document.body:document.querySelector('header')).onmousedown=e=>{if(!e.target.closest('button,select,input'))post({t:'drag',hud})};
 onkeydown=e=>{const w=W[e.key-1];if(w&&e.target.tagName!='INPUT')show(w[0])};
-function pop(){const b=document.body;b.classList.remove('pop');b.offsetWidth;b.classList.add('pop')}
+function pop(){const b=document.body;b.classList.remove('pop');b.offsetWidth;b.classList.add('pop');fit()}
 const seen={};function enter(box,key){if(seen[box.id]===key)return;seen[box.id]=key;[...box.children].forEach((c,n)=>{c.style.setProperty('--n',Math.min(n,8));c.classList.add('in')})}
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,PLAY=svg('M8 5l11 7-11 7z'),PAUSE=svg('M8 5v14M16 5v14');
 function icon(b,d,label){b.innerHTML=d;b.title=label;b.setAttribute('aria-label',label)}
 if(hud){const q=t=>document.querySelector(`#ctl [data-t=${t}],#hx [data-t=${t}]`);
  [['prev','M18 6l-8 6 8 6M6 6v12','Previous (F7)'],['next','M6 6l8 6-8 6M18 6v12','Next (F9)'],['break','M5 9h11v6a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h2a2 2 0 010 5h-2M8 3v3M12 3v3','Break (F10)'],['back','M9 7l-5 5 5 5M4 12h11a5 5 0 000-10','Return to flow (F4)'],['studio','M4 5h16v14H4zM4 9h16','Open Studio'],['hud','M6 6l12 12M18 6L6 18','Hide bar (F6)']].forEach(([t,d,l])=>icon(q(t),svg(d),l));
  icon($('pp'),PAUSE,'Pause (F8)')}
+let brk=false,flows=1;
+function fit(){if(!hud)return;const r=devicePixelRatio;post({t:'fit',w:Math.ceil(document.body.getBoundingClientRect().width*r),h:Math.round(52*r)})}
+// show only what is useful right now
+function smart(){if(!hud)return;$('flow').hidden=flows<2;document.querySelector('#ctl [data-t=back]').hidden=!cur&&!brk;
+ ['prev','toggle','next'].forEach(t=>document.querySelector(`#ctl [data-t=${t}]`).hidden=!!cur);fit()}
 function monitors(a){$('mon').replaceChildren(...a.map((n,i)=>new Option(n,i)));$('mon').value=a.length-1}
 function btn(text,cls,fn){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
 function windows(a){W=a;if(!navigator.userAgent.includes('Windows')){$('wins').textContent='Window switching is available on Windows only.';$('win').hidden=true;return}$('wins').replaceChildren(...a.map((w,i)=>btn((i<9?i+1+'  ':'')+w[1],'w'+(w[0]==cur?' sel':''),()=>show(w[0]))));
  enter($('wins'),a.map(w=>w[0]).join());
- $('win').replaceChildren(new Option('Show window…',0),...a.map(w=>new Option(w[1],w[0])))}
-function onwin(id){cur=id;windows(W)}
-function state(s){on=s.live;$('live').textContent=on?'Stop output':'Go live';$('hl').textContent=on?'Stop':'Go live';if(hud)icon($('pp'),s.playing?PAUSE:PLAY,s.playing?'Pause (F8)':'Resume (F8)');else $('pp').textContent=s.playing?'Pause':'Resume';$('brk').classList.toggle('sel',s.brk);
+ $('win').replaceChildren(new Option('Window',0),...a.map(w=>new Option(w[1],w[0])))}
+function onwin(id){cur=id;windows(W);smart()}
+function state(s){on=s.live;brk=s.brk;flows=s.flows.length;$('live').textContent=on?'Stop output':'Go live';$('hl').textContent=on?'Stop':'Go live';if(hud)icon($('pp'),s.playing?PAUSE:PLAY,s.playing?'Pause (F8)':'Resume (F8)');else $('pp').textContent=s.playing?'Pause':'Resume';$('brk').classList.toggle('sel',s.brk);
  $('flow').replaceChildren(...s.flows.map((x,i)=>new Option(x.name,i)));$('flow').value=s.f;$('name').value=s.flows[s.f].name;$('fx').value=s.fx;
  $('ol').replaceChildren(...s.flows[s.f].items.map((x,i)=>{const li=document.createElement('li'),p=t=>()=>post({t,i});
   li.append(btn(i+1+'. '+x.name,'n'+(i==s.i?' sel':''),p('jump')));
   if(!x.video){const n=document.createElement('input');n.type='number';n.min=1;n.value=x.secs;n.setAttribute('aria-label','Seconds');n.onchange=()=>post({t:'secs',i,v:Math.max(1,+n.value||8)});li.append(n,'s')}
   li.append(btn('↑','',p('up')),btn('Remove','',p('del')));return li}));
- enter($('ol'),s.f+':'+s.flows[s.f].items.length)}
+ enter($('ol'),s.f+':'+s.flows[s.f].items.length);smart()}
 post({t:'bar_ready'});post({t:'windows'});
 </script>

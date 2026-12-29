@@ -20,6 +20,18 @@ pub fn list() -> Vec<(isize, String)> {
     v
 }
 
+/// Size the window to exactly w x h pixels, keep it centred and round its corners.
+pub fn fit(h: isize, w: i32, height: i32) {
+    unsafe {
+        let mut r: RECT = zeroed();
+        GetWindowRect(h as _, &mut r);
+        let x = (r.left + r.right - w) / 2;
+        SetWindowPos(h as _, std::ptr::null_mut(), x, r.top, w, height, SWP_NOZORDER | SWP_NOACTIVATE);
+        let round = 2u32;
+        DwmSetWindowAttribute(h as _, 33, &round as *const _ as _, 4);
+    }
+}
+
 /// Live GPU mirror of another window, drawn by Windows itself.
 pub struct Mirror(isize);
 impl Mirror {

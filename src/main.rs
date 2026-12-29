@@ -99,6 +99,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dest = out_win.hwnd() as isize;
     #[cfg(not(windows))]
     let dest = 0isize;
+    #[cfg(windows)]
+    let hud_id = hud_win.hwnd() as isize;
+    #[cfg(not(windows))]
+    let hud_id = 0isize;
     el.run(move |event, target, flow| {
         *flow = ControlFlow::Wait;
         let send = |v: Value| { let _ = out.evaluate_script(&format!("cmd({v})")); };
@@ -159,6 +163,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "hide" => { for (k, _) in &hot { let _ = keys.unregister(*k); } mirror = None; out_win.set_visible(false); send(json!({ "t": "live", "on": false })); }
             "hud" => { let v = !hud_win.is_visible(); hud_win.set_visible(v); if v { let _ = hud.evaluate_script("pop()"); } }
             "drag" => { let _ = if msg["hud"] == true { hud_win.drag_window() } else { bar_win.drag_window() }; }
+            "fit" => {
+                let (w, h) = (msg["w"].as_u64().unwrap_or(600) as i32, msg["h"].as_u64().unwrap_or(56) as i32);
+                if cfg!(windows) { win::fit(hud_id, w, h) } else { hud_win.set_inner_size(tao::dpi::PhysicalSize::new(w, h)) }
+            }
             "min" => bar_win.set_minimized(true),
             "max" => bar_win.set_maximized(!bar_win.is_maximized()),
             "studio" => { bar_win.set_minimized(false); bar_win.set_focus(); }
