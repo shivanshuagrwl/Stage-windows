@@ -1,0 +1,71 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;gap:12px;padding:14px;background:radial-gradient(120% 80% at 50% 0,#1a1e26,#0b0c0f);color:#f2f3f5;font:13px "Segoe UI Variable","Segoe UI",sans-serif;border:1px solid #2c3038;user-select:none;overflow:hidden}
+div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{display:flex;gap:8px;align-items:center;cursor:move}
+button,select,input{font:inherit;color:inherit;background:#ffffff0d;border:1px solid #ffffff17;border-radius:10px;height:36px;padding:0 12px}select option{background:#181a20}
+button{cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1),background-color .14s}button:hover{background:#ffffff1f}button:active{transform:scale(.97)}:focus-visible{outline:2px solid #d4ff3a}
+.go,.sel{background:#d4ff3a!important;color:#111;font-weight:600}
+.dot{width:14px;height:14px;padding:0;border:0;border-radius:50%;font-size:10px;line-height:14px;color:transparent}header:hover .dot{color:#0008}
+section{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}article{overflow:auto;background:#ffffff08;border:1px solid #ffffff12;border-radius:16px;padding:10px}
+article button.w{display:block;width:100%;margin-top:6px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+li{display:flex;gap:6px;margin-top:6px;list-style:none;align-items:center}ol{margin:0;padding:0}li .n{flex:1;min-width:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}li input{width:60px}
+.hud{flex-direction:row;align-items:center;justify-content:center;padding:8px;border-radius:14px}.hud>:not(#ctl):not(#hx),.hud .full{display:none!important}.hud #flow,.hud #win{max-width:130px}
+.only{display:none}.hud .only{display:block}
+/* spring feel: instant press, soft settle on release */
+:root{--spring:linear(0,.19 6%,.6 15%,.88 25%,1.01 37%,1.025 48%,1.006 66%,1);--out:cubic-bezier(.23,1,.32,1)}
+button,select,input{transition:transform .42s var(--spring),background-color .16s var(--out),border-color .16s var(--out),box-shadow .2s var(--out)}
+button:active{transform:scale(.94);transition-duration:.08s;transition-timing-function:var(--out)}
+@media(hover:hover){button:not(.dot):hover{transform:translateY(-1px);box-shadow:0 4px 14px #0006}button:not(.dot):active{transform:scale(.95)}}
+.in{animation:in .26s var(--out) both;animation-delay:calc(var(--n)*25ms)}@keyframes in{from{opacity:0;transform:translateY(6px) scale(.98)}}
+.pop{animation:pop .45s var(--spring)}@keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 4/8px spacing scale */
+body{padding:16px;gap:16px}header{height:20px}header b{font-size:12px;color:#8b919d;padding-right:58px}
+.tools{gap:12px;align-items:flex-end}label{display:grid;gap:4px;font-size:11px;color:#8b919d}label select{font-size:13px;color:#f2f3f5;min-width:120px}.tools #live{margin-left:auto;padding:0 24px}
+body:not(.hud) #ctl{order:3;justify-content:center;padding:8px;border-radius:16px;background:#ffffff08;border:1px solid #ffffff12}
+section{grid-template-columns:1.5fr 1fr}article{padding:16px}article>div{gap:8px}#name{flex:1;min-width:0}ol{margin-top:8px}
+ol:empty::after{content:"No media yet. Press Add media to build this flow.";display:block;padding:40px 0;text-align:center;color:#8b919d}
+button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+body.hud{padding:0 10px;gap:8px}.hud #ctl,.hud #hx{flex-wrap:nowrap;gap:4px}.hud #hx{border-left:1px solid #ffffff1f;padding-left:8px}
+.hud button,.hud select{height:36px;border-color:transparent;background:transparent}.hud select{background:#ffffff0d;padding:0 8px;width:104px}
+.hud button{min-width:36px;padding:0 10px;box-shadow:none}.hud button:hover{background:#ffffff1a;transform:none}.hud #pp{background:#ffffff14}
+</style>
+<header><button class=dot style=background:#ff5f57 data-t=quit aria-label=Close>×</button><button class=dot style=background:#febc2e data-t=min aria-label=Minimize>−</button><button class=dot style=background:#28c840 data-t=max aria-label=Maximize>+</button><b style="letter-spacing:.25em;margin:0 auto">STAGE</b></header>
+<div class="full tools"><label>Screen<select id=mon></select></label><label>Window fit<select id=scale><option value=0>Fit<option value=1>Fill<option value=2>Stretch</select></label><label>Transition<select id=fx><option>fade<option>slide<option>zoom<option>blur<option>wipe</select></label><button id=live class=go>Go live</button><button data-t=hud>Open bar</button></div>
+<div id=ctl><select id=flow aria-label=Flow></select><button data-t=prev>Prev</button><button data-t=toggle id=pp>Pause</button><button data-t=next>Next</button><button data-t=break id=brk>Break</button><select id=win class=only aria-label="Show a window"></select><button data-t=back>Return to flow</button></div>
+<div id=hx class=only><button data-t=studio>Studio</button><button id=hl class=go>Go live</button><button data-t=hud title="F6 brings it back" aria-label="Hide bar">×</button></div>
+<section><article><div><input id=name aria-label="Flow name"><button data-t=newflow>New flow</button><button data-t=delflow>Delete</button><button data-t=pick class=go>Add media</button></div><ol id=ol></ol></article>
+<article><div><b style=margin-right:auto>Open windows (keys 1–9)</b><button data-t=windows>Refresh</button></div><p id=wins></p></article></section>
+<script>
+const $=id=>document.getElementById(id),post=o=>ipc.postMessage(JSON.stringify(o)),hud=location.pathname=='/hud';
+let on=false,W=[],cur=0;if(hud)document.body.className='hud';
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>post({t:b.dataset.t}));
+const show=id=>post({t:'window',id,scale:+$('scale').value});
+$('live').onclick=()=>post(on?{t:'hide'}:{t:'live',m:+$('mon').value});
+$('hl').onclick=$('live').onclick;
+$('flow').onchange=e=>post({t:'flowsel',i:+e.target.value});$('fx').onchange=e=>post({t:'fx',v:e.target.value});
+$('scale').onchange=()=>cur&&show(cur);$('name').onchange=e=>post({t:'rename',v:e.target.value});
+$('win').onpointerenter=()=>post({t:'windows'});$('win').onchange=e=>+e.target.value&&show(+e.target.value);
+(hud?document.body:document.querySelector('header')).onmousedown=e=>{if(!e.target.closest('button,select,input'))post({t:'drag',hud})};
+onkeydown=e=>{const w=W[e.key-1];if(w&&e.target.tagName!='INPUT')show(w[0])};
+function pop(){const b=document.body;b.classList.remove('pop');b.offsetWidth;b.classList.add('pop')}
+const seen={};function enter(box,key){if(seen[box.id]===key)return;seen[box.id]=key;[...box.children].forEach((c,n)=>{c.style.setProperty('--n',Math.min(n,8));c.classList.add('in')})}
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,PLAY=svg('M8 5l11 7-11 7z'),PAUSE=svg('M8 5v14M16 5v14');
+function icon(b,d,label){b.innerHTML=d;b.title=label;b.setAttribute('aria-label',label)}
+if(hud){const q=t=>document.querySelector(`#ctl [data-t=${t}],#hx [data-t=${t}]`);
+ [['prev','M18 6l-8 6 8 6M6 6v12','Previous (F7)'],['next','M6 6l8 6-8 6M18 6v12','Next (F9)'],['break','M5 9h11v6a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h2a2 2 0 010 5h-2M8 3v3M12 3v3','Break (F10)'],['back','M9 7l-5 5 5 5M4 12h11a5 5 0 000-10','Return to flow (F4)'],['studio','M4 5h16v14H4zM4 9h16','Open Studio'],['hud','M6 6l12 12M18 6L6 18','Hide bar (F6)']].forEach(([t,d,l])=>icon(q(t),svg(d),l));
+ icon($('pp'),PAUSE,'Pause (F8)')}
+function monitors(a){$('mon').replaceChildren(...a.map((n,i)=>new Option(n,i)));$('mon').value=a.length-1}
+function btn(text,cls,fn){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function windows(a){W=a;if(!navigator.userAgent.includes('Windows')){$('wins').textContent='Window switching is available on Windows only.';$('win').hidden=true;return}$('wins').replaceChildren(...a.map((w,i)=>btn((i<9?i+1+'  ':'')+w[1],'w'+(w[0]==cur?' sel':''),()=>show(w[0]))));
+ enter($('wins'),a.map(w=>w[0]).join());
+ $('win').replaceChildren(new Option('Show window…',0),...a.map(w=>new Option(w[1],w[0])))}
+function onwin(id){cur=id;windows(W)}
+function state(s){on=s.live;$('live').textContent=on?'Stop output':'Go live';$('hl').textContent=on?'Stop':'Go live';if(hud)icon($('pp'),s.playing?PAUSE:PLAY,s.playing?'Pause (F8)':'Resume (F8)');else $('pp').textContent=s.playing?'Pause':'Resume';$('brk').classList.toggle('sel',s.brk);
+ $('flow').replaceChildren(...s.flows.map((x,i)=>new Option(x.name,i)));$('flow').value=s.f;$('name').value=s.flows[s.f].name;$('fx').value=s.fx;
+ $('ol').replaceChildren(...s.flows[s.f].items.map((x,i)=>{const li=document.createElement('li'),p=t=>()=>post({t,i});
+  li.append(btn(i+1+'. '+x.name,'n'+(i==s.i?' sel':''),p('jump')));
+  if(!x.video){const n=document.createElement('input');n.type='number';n.min=1;n.value=x.secs;n.setAttribute('aria-label','Seconds');n.onchange=()=>post({t:'secs',i,v:Math.max(1,+n.value||8)});li.append(n,'s')}
+  li.append(btn('↑','',p('up')),btn('Remove','',p('del')));return li}));
+ enter($('ol'),s.f+':'+s.flows[s.f].items.length)}
+post({t:'bar_ready'});post({t:'windows'});
+</script>

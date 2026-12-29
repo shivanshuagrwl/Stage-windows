@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf-8><style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+body>*{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1.02);transition:opacity .6s cubic-bezier(.32,.72,0,1),transform .7s cubic-bezier(.32,.72,0,1)}
+body>.on{opacity:1;transform:none}
+body>script{display:none}
+body>.slide{transform:translateX(8%)}body>.zoom{transform:scale(.85)}body>.blur{filter:blur(30px)}body>.wipe{opacity:1;clip-path:inset(0 100% 0 0);transform:none}
+body>.wipe{transition:clip-path .6s cubic-bezier(.32,.72,0,1)}body>.on{filter:none;clip-path:inset(0);transform:none;opacity:1}
+body>main{display:grid;place-content:center;background:#08090b;color:#fff;font:200 7vw "Segoe UI",sans-serif;z-index:5;transform:none;transition:opacity .4s}
+body.brk>main{opacity:1}
+</style><body><main>Back shortly</main><script>
+let flows=[{name:'Flow 1',items:[]}],f=0,list=flows[0].items,i=0,playing=true,live=false,cover=false,brk=false,fx='fade',el=null,left=0,since=0,timer;
+const post=o=>ipc.postMessage(JSON.stringify(o));
+const report=()=>post({t:'state',flows,f,i,playing,live,brk,fx});
+function stop(){if(timer){clearTimeout(timer);timer=0;left-=Date.now()-since}el?.pause?.()}
+function run(){stop();if(!el||!playing||!live||cover||brk)return;
+ if(el.tagName=='VIDEO')el.play().catch(()=>{});else{since=Date.now();timer=setTimeout(()=>go(i+1),Math.max(left,0))}}
+function go(n){stop();const old=el;el=null;if(old){old.classList.remove('on');setTimeout(()=>old.remove(),900)}
+ if(list.length){i=(n+list.length)%list.length;const x=list[i],e=document.createElement(x.video?'video':'img');
+  e.className=fx;e.src='/m/'+x.id;if(x.video){e.onended=()=>go(i+1);e.preload='auto'}
+  e.onerror=()=>{if(el===e&&list.length>1)setTimeout(()=>el===e&&go(i+1),1000)};
+  document.body.append(e);el=e;left=x.secs*1000;e.offsetWidth;e.classList.add('on');run()}else i=0;report()}
+function pick(n){f=n;list=flows[f].items;go(0)}
+function rest(on){brk=on;document.body.classList.toggle('brk',on)}
+function cmd(m){const t=m.t;
+ if(t=='load'){if(m.flows.length)flows=m.flows;return pick(0)}
+ if(t=='add'){const empty=!list.length;list.push(...m.items);empty?go(0):report();return}
+ if(t=='flowsel'){cover=false;rest(false);return pick(m.i)}
+ if(t=='newflow'){flows.push({name:'Flow '+(flows.length+1),items:[]});return pick(flows.length-1)}
+ if(t=='rename'){flows[f].name=m.v}
+ if(t=='delflow'&&flows.length>1){flows.splice(f,1);return pick(0)}
+ if(t=='fx'){fx=m.v;if(el)el.className=fx+' on'}
+ if(t=='cover'){cover=true;rest(false);run()}
+ if(t=='back'){cover=false;rest(false);run()}
+ if(t=='break'){cover=false;rest(!brk);run()}
+ if(t=='next')return go(i+1);if(t=='prev')return go(i-1);if(t=='jump')return go(m.i);
+ if(t=='toggle'){playing=!playing;run()}
+ if(t=='live'){live=m.on;run()}
+ if(t=='secs'){list[m.i].secs=m.v;if(m.i==i){stop();left=m.v*1000;run()}}
+ if(t=='del'){list.splice(m.i,1);if(m.i==i)return go(i);if(m.i<i)i--}
+ if(t=='up'&&m.i>0){const c=list[i];[list[m.i-1],list[m.i]]=[list[m.i],list[m.i-1]];i=list.indexOf(c)}
+ report()}
+post({t:'out_ready'});
+</script>
